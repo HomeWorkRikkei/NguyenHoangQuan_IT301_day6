@@ -2,66 +2,97 @@
 
 ## 1. Input / Output
 
-| Chức năng | Dữ liệu nhập (kiểu) | Kết quả khi hợp lệ | Trường hợp lỗi / biên |
+| Chức năng | Dữ liệu nhập (kiểu) | Kết quả in ra khi hợp lệ | Thông báo trong các bẫy |
 |---|---|---|---|
-| 1. Xem danh sách | Không có; dùng danh sách `orders` | In từng đơn theo thứ tự: số thứ tự, mã, trạng thái, tiền định dạng `x.xxxđ`; cuối cùng in tổng số đơn | Danh sách rỗng: in `Chưa có đơn nào.` |
-| 2. Nhận đơn | Mã đơn (chuỗi), số tiền (chuỗi nhập từ bàn phím, chuyển thành số nguyên) | Thêm `[mã chuẩn hóa, "MOI", số tiền]`; mã được bỏ khoảng trắng đầu/cuối và đổi thành chữ hoa | Mã không theo dạng `PC` + 4 chữ số: `Mã đơn phải có dạng PC và 4 chữ số`. Tiền không phải số nguyên dương: `Số tiền phải là số nguyên dương`. |
-| 3. Hủy đơn | Mã đơn (chuỗi) | Mọi đơn cùng mã đang `MOI` chuyển thành `HUY`; in số đơn đã hủy | Không có đơn đang chờ với mã đó: `Không có đơn <mã> đang chờ`. Mã được chuẩn hóa trước khi tìm. |
-| 4.1 Bỏ đơn hủy | Không có; thao tác trên `orders` | Loại các đơn `HUY`, giữ thứ tự các đơn `MOI`; in số bị bỏ và số còn lại | Danh sách rỗng hoặc không có đơn hủy: không lỗi, số bị bỏ là 0. |
-| 4.2 Gộp trùng liền nhau | Không có; thao tác trên `orders` | Giữ đơn đầu tiên trong mỗi nhóm mã trùng liên tiếp; in số đơn đã gộp và số còn lại | Mã trùng nhưng bị ngăn bởi mã khác thì không gộp (`A, B, A` vẫn giữ nguyên). Danh sách rỗng hợp lệ. |
-| 4.3 Đảo thứ tự | Không có; thao tác trên `orders` | Đảo danh sách tại chỗ; in `Đã đảo thứ tự danh sách.` | Danh sách rỗng hoặc một đơn vẫn hợp lệ; một đơn giữ nguyên. |
-| Menu chính / menu dọn | Lựa chọn dạng chuỗi | Chuyển tới chức năng tương ứng; lựa chọn 5 kết thúc chương trình | Menu chính: nhập không phải số 1–5 in `Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.`; số ngoài phạm vi in `Lựa chọn không hợp lệ.`. Menu phụ không hợp lệ in `Lựa chọn không hợp lệ.`. |
-
-Các hàm nghiệp vụ thao tác trên dữ liệu và trả kết quả hoặc phát sinh `ValueError`; `input()` và `print()` thuộc phần giao diện menu. Dữ liệu đơn có cấu trúc `[mã đơn, trạng thái, số tiền]`. Mã hợp lệ có đúng 6 ký tự, hai ký tự đầu là `PC` (không phân biệt hoa thường) và bốn ký tự sau là chữ số. Số tiền là số nguyên dương.
+| **1. Xem danh sách đơn** | Lựa chọn menu `"1"` (`str`) | In từng dòng `<i>. <mã> \| <trạng thái> \| <tiền>` (ví dụ `1. PC1001 \| MOI \| 120.000đ`), dòng cuối `Tổng: <n> đơn` | **Bẫy 3 (rỗng):** In `Chưa có đơn nào.` |
+| **2. Nhận đơn** | Lựa chọn `"2"`; mã đơn (`str`, dạng `PC` + 4 chữ số, không phân biệt hoa/thường, bỏ khoảng trắng đầu/cuối); số tiền (`str` biểu diễn số nguyên dương) | Thêm `[<MÃ>, "MOI", <tiền>]` vào cuối danh sách; in `Đã nhận đơn <MÃ> (<tiền định dạng>).` | **Bẫy 5 (nhập sai):**<br>- Mã sai dạng: `Lỗi: Mã đơn phải có dạng PC và 4 chữ số`<br>- Số tiền không phải số nguyên dương (`0`, âm, chữ, rỗng): `Lỗi: Số tiền phải là số nguyên dương` |
+| **3. Hủy đơn** | Lựa chọn `"3"`; mã đơn (`str`, chuẩn hóa bỏ khoảng trắng và viết hoa) | Đổi trạng thái mọi đơn cùng mã đang `"MOI"` sang `"HUY"`; in `Đã hủy <k> đơn.` | **Bẫy 5 (nhập sai):** Mã không tồn tại hoặc tất cả đơn mã đó đã `"HUY"` → `Lỗi: Không có đơn <MÃ> đang chờ` |
+| **4.1. Bỏ đơn hủy** (`drop_cancelled`) | Lựa chọn `"4"` → thao tác `"1"` (`str`) | Dồn đơn `"MOI"` lên đầu tại chỗ và cắt đuôi 1 lần; in `Đã bỏ <k> đơn hủy. Còn <n> đơn.` | **Bẫy 1 (giữ thứ tự):** Đơn `"MOI"` giữ nguyên thứ tự nhận.<br>**Bẫy 3 (rỗng / không có đơn hủy):** Không lỗi, in `Đã bỏ 0 đơn hủy. Còn <n> đơn.`<br>**Bẫy 4 (200.000 đơn):** Bỏ 100.000 đơn hủy trong < 2 giây. |
+| **4.2. Gộp đơn trùng liền nhau** (`merge_duplicates`) | Lựa chọn `"4"` → thao tác `"2"` (`str`) | Gộp tại chỗ các đơn cùng mã đứng liền nhau (giữ đơn đầu nhóm); in `Đã gộp <k> đơn trùng. Còn <n> đơn.` | **Bẫy 2 (không liền nhau):** `A, B, A` không gộp (`k = 0`).<br>**Bẫy 3 (rỗng / 1 đơn):** Không lỗi, `k = 0`. |
+| **4.3. Đảo thứ tự** (`reverse_in_place`) | Lựa chọn `"4"` → thao tác `"3"` (`str`) | Đảo tại chỗ bằng 2 chỉ số đầu–cuối; in `Đã đảo thứ tự danh sách.` | **Bẫy 3 (rỗng / 1 đơn):** Không lỗi; danh sách giữ nguyên. |
+| **Menu phụ sai** | Lựa chọn `"4"` → thao tác khác `1, 2, 3` (`str`) | — | **Bẫy 5:** In `Lựa chọn không hợp lệ.` và quay lại menu chính. |
+| **5. Thoát** | Lựa chọn `"5"` (`str`) | In `Đã chốt danh sách đơn. Tạm biệt!` và kết thúc chương trình | — |
+| **Menu chính sai** | Chuỗi khác `1..5` (`str`) | — | **Bẫy 5:** In `Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.` và lặp lại menu. |
 
 ## 2. Luồng chương trình
 
-1. Tạo danh sách ban đầu bằng `make_orders()`.
-2. Lặp: in menu chính, nhận lựa chọn và xử lý một chức năng.
-3. Chức năng 1 in danh sách; chức năng 2 đọc mã và tiền, gọi hàm thêm đơn; chức năng 3 đọc mã, gọi hàm hủy.
-4. Chức năng 4 mở menu phụ: bỏ đơn hủy bằng `drop_cancelled`, gộp mã trùng kề nhau bằng `merge_duplicates`, hoặc đảo tại chỗ bằng `reverse_in_place`.
-5. Bắt lỗi dữ liệu `ValueError` để in `Lỗi: <thông báo>` và tiếp tục vòng lặp. Lựa chọn thoát in lời chào kết thúc rồi dừng.
-
-Mã giả cho dồn tại chỗ:
+### Luồng chính (`main.py`)
 
 ```text
-write = 0
-assignments = 0
-for read từ 0 đến n - 1:
-    nếu orders[read] cần được giữ:
-        orders[write] = orders[read]
-        write += 1
-        assignments += 1
-xóa phần đuôi từ write trở đi
+Khởi tạo orders = make_orders()
+Lặp vô hạn:
+    In menu chính (1..5)
+    Đọc choice = input("Chọn chức năng (1-5): ").strip()
+    Nếu choice == "1":
+        Gọi show_orders(orders)
+    Ngược lại nếu choice == "2":
+        Đọc code, amount_text
+        Thử gọi add_order(orders, code, amount_text) -> in xác nhận
+        Nếu ValueError as e -> in "Lỗi: " + e
+    Ngược lại nếu choice == "3":
+        Đọc code
+        Thử gọi cancel_order(orders, code) -> in "Đã hủy <k> đơn."
+        Nếu ValueError as e -> in "Lỗi: " + e
+    Ngược lại nếu choice == "4":
+        In menu phụ (1, 2, 3) và đọc sub_choice
+        Nếu "1": gọi drop_cancelled(orders), in kết quả
+        Nếu "2": gọi merge_duplicates(orders), in kết quả
+        Nếu "3": gọi reverse_in_place(orders), in kết quả
+        Khác: in "Lựa chọn không hợp lệ."
+    Ngược lại nếu choice == "5":
+        In "Đã chốt danh sách đơn. Tạm biệt!" và thoát vòng lặp
+    Ngược lại:
+        In "Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5."
 ```
 
-Với `drop_cancelled`, điều kiện giữ là trạng thái `MOI`. Với `merge_duplicates`, chỉ ghi phần tử đầu tiên hoặc phần tử có mã khác mã đã ghi gần nhất. `reverse_in_place` dùng hai chỉ số ở hai đầu, hoán đổi rồi tiến dần vào giữa.
+### Luồng các hàm dọn danh sách tại chỗ (`don_thuoc.py`)
 
-## 3. Chạy tay `compact` trên 9 đơn mẫu
+- **`compact(orders)`**: Dùng hai chỉ số `read_idx` (duyệt từ `0` đến `len(orders) - 1`) và `write_idx = 0` (vị trí ghi đơn `"MOI"` tiếp theo). Khi `orders[read_idx][1] == "MOI"`, nếu `read_idx != write_idx` thì hoán đổi `orders[write_idx]` và `orders[read_idx]` (cộng `2` vào `assign_count`), sau đó tăng `write_idx += 1`. Trả về `(write_idx, assign_count)`.
+- **`drop_cancelled(orders)`**: Gọi `kept_count, _ = compact(orders)`, tính `removed_count = len(orders) - kept_count`, cắt phần đuôi một lần bằng `del orders[kept_count:]`, trả về `removed_count`.
+- **`merge_duplicates(orders)`**: Nếu rỗng trả về `0`. Đặt `write_idx = 1`. Duyệt `read_idx` từ `1` đến `len(orders) - 1`: nếu `orders[read_idx][0] != orders[write_idx - 1][0]` thì gán `orders[write_idx] = orders[read_idx]` (khi `read_idx != write_idx`) và tăng `write_idx += 1`. Cuối cùng cắt đuôi một lần bằng `del orders[write_idx:]` và trả về số đơn đã bỏ.
+- **`reverse_in_place(orders)`**: Đặt `left_idx = 0`, `right_idx = len(orders) - 1`. Khi `left_idx < right_idx`, hoán đổi `orders[left_idx]` và `orders[right_idx]`, tăng `left_idx += 1`, giảm `right_idx -= 1`.
 
-Quy ước `read` và `write` là chỉ số bắt đầu từ 0; `write` chỉ tăng khi phần tử được giữ. Mẫu có đơn `MOI` tại các chỉ số 0, 2, 3, 5, 6, 7, 8; hai đơn `HUY` tại 1 và 4.
+## 3. Chạy tay compact
 
-| Chỉ số đọc | Chỉ số ghi / thao tác | Danh sách mã sau bước (chỉ phần đã được ghi) | Tổng số lần gán |
-|---:|---|---|---:|
-| 0 | ghi 0: PC1001 | PC1001 | 1 |
-| 1 | bỏ PC1002 (HUY) | PC1001 | 1 |
-| 2 | ghi 1: PC1003 | PC1001, PC1003 | 2 |
-| 3 | ghi 2: PC1003 | PC1001, PC1003, PC1003 | 3 |
-| 4 | bỏ PC1004 (HUY) | PC1001, PC1003, PC1003 | 3 |
-| 5 | ghi 3: PC1005 | PC1001, PC1003, PC1003, PC1005 | 4 |
-| 6 | ghi 4: PC1005 | PC1001, PC1003, PC1003, PC1005, PC1005 | 5 |
-| 7 | ghi 5: PC1005 | PC1001, PC1003, PC1003, PC1005, PC1005, PC1005 | 6 |
-| 8 | ghi 6: PC1006 | PC1001, PC1003, PC1003, PC1005, PC1005, PC1005, PC1006 | 7 |
+Danh sách mẫu ban đầu (9 đơn):
+- `0`: `PC1001` (`MOI`)
+- `1`: `PC1002` (`HUY`)
+- `2`: `PC1003` (`MOI`)
+- `3`: `PC1003` (`MOI`)
+- `4`: `PC1004` (`HUY`)
+- `5`: `PC1005` (`MOI`)
+- `6`: `PC1005` (`MOI`)
+- `7`: `PC1005` (`MOI`)
+- `8`: `PC1006` (`MOI`)
 
-Kết quả trả về là `(7, 7)`: giữ 7 đơn và thực hiện 7 phép gán. Trong lúc chạy `compact`, chiều dài danh sách vẫn là 9; hai phần tử cuối còn dữ liệu cũ/đã bị ghi đè một phần. `drop_cancelled` sau đó cắt phần đuôi từ chỉ số 7, nên danh sách cuối còn đúng 7 đơn.
+Khởi đầu: `write_idx = 0`, `assign_count = 0`. Mỗi phép hoán đổi `orders[write_idx], orders[read_idx] = orders[read_idx], orders[write_idx]` tính là **2 lần gán** phần tử vào list.
 
-## 4. `remove` trong vòng lặp và dồn tại chỗ
+| Chỉ số đọc | Chỉ số ghi | Danh sách mã sau bước | Số lần gán |
+|---|---|---|---|
+| (khởi đầu) | 0 | `[PC1001, PC1002, PC1003, PC1003, PC1004, PC1005, PC1005, PC1005, PC1006]` | 0 |
+| 0 (`PC1001`, MOI) | 1 (không đổi vì `0 == 0`) | `[PC1001, PC1002, PC1003, PC1003, PC1004, PC1005, PC1005, PC1005, PC1006]` | 0 |
+| 1 (`PC1002`, HUY) | 1 (bỏ qua) | `[PC1001, PC1002, PC1003, PC1003, PC1004, PC1005, PC1005, PC1005, PC1006]` | 0 |
+| 2 (`PC1003`, MOI) | 2 (đổi vị trí 1 ↔ 2) | `[PC1001, PC1003, PC1002, PC1003, PC1004, PC1005, PC1005, PC1005, PC1006]` | 2 |
+| 3 (`PC1003`, MOI) | 3 (đổi vị trí 2 ↔ 3) | `[PC1001, PC1003, PC1003, PC1002, PC1004, PC1005, PC1005, PC1005, PC1006]` | 4 |
+| 4 (`PC1004`, HUY) | 3 (bỏ qua) | `[PC1001, PC1003, PC1003, PC1002, PC1004, PC1005, PC1005, PC1005, PC1006]` | 4 |
+| 5 (`PC1005`, MOI) | 4 (đổi vị trí 3 ↔ 5) | `[PC1001, PC1003, PC1003, PC1005, PC1004, PC1002, PC1005, PC1005, PC1006]` | 6 |
+| 6 (`PC1005`, MOI) | 5 (đổi vị trí 4 ↔ 6) | `[PC1001, PC1003, PC1003, PC1005, PC1005, PC1002, PC1004, PC1005, PC1006]` | 8 |
+| 7 (`PC1005`, MOI) | 6 (đổi vị trí 5 ↔ 7) | `[PC1001, PC1003, PC1003, PC1005, PC1005, PC1005, PC1004, PC1002, PC1006]` | 10 |
+| 8 (`PC1006`, MOI) | 7 (đổi vị trí 6 ↔ 8) | `[PC1001, PC1003, PC1003, PC1005, PC1005, PC1005, PC1006, PC1002, PC1004]` | 12 |
 
-| Cách | Số phần tử bị dịch trên 9 đơn mẫu | Độ phức tạp |
-|---|---:|---|
-| Xóa từng đơn `HUY` bằng `remove` | 7 phần tử dịch khi xóa PC1002, rồi 2 phần tử dịch khi xóa PC1004; tổng 9 lần dịch trong mẫu này | O(n²) trong trường hợp tổng quát, vì mỗi lần xóa có thể dịch phần đuôi và có thể phải tìm phần tử cần xóa |
-| Dồn tại chỗ bằng hai chỉ số | Không dịch đuôi sau từng lần xóa; đọc tối đa n phần tử, ghi các phần tử được giữ, rồi xóa đuôi một lần | O(n) thời gian, O(1) bộ nhớ phụ |
+**Kết quả sau khi kết thúc:** `compact` trả về `(7, 12)`. 7 đơn `"MOI"` ở đầu giữ nguyên đúng thứ tự nhận (`PC1001, PC1003, PC1003, PC1005, PC1005, PC1005, PC1006`), 2 đơn `"HUY"` (`PC1002, PC1004`) được đẩy về cuối, tổng cộng 12 lần gán.
 
-`del orders[kept_count:]` ở cuối được chấp nhận vì chỉ cắt một đoạn đuôi duy nhất sau khi đã dồn các phần tử cần giữ về đầu. Nó không lặp lại thao tác dịch phần đuôi cho từng đơn hủy; tổng lượng công việc tuyến tính theo kích thước danh sách. Cách này vẫn giữ nguyên đối tượng list và giữ nguyên thứ tự các đơn được giữ.
+## 4. remove trong vòng lặp và dồn tại chỗ
 
-> Ghi chú đối chiếu mã: `compact` hiện khai báo tham số `keep_fn` bắt buộc, trong khi phần kiểm tra gọi `compact(orders)` và `compact([])`. `main.py` còn các `NotImplementedError`; `don_thuoc.py` cũng chưa có một số hàm được `main.py` và kiểm tra sử dụng (`money`, `add_order`). Vì vậy, phần phân tích mô tả thiết kế/yêu cầu, nhưng trạng thái mã hiện tại chưa hoàn chỉnh để chạy đủ chương trình.
+Giả sử danh sách có $n$ đơn, trong đó có $k$ đơn hủy (ví dụ trường hợp kiểm thử $n = 200.000$ và $k = 100.000$ xen kẽ).
+
+| Cách | Số phần tử bị dịch | Big-O |
+|---|---|---|
+| `remove` trong vòng lặp | Mỗi lần `remove` ở vị trí $i$ phải tìm tuyến tính từ đầu danh sách và dịch toàn bộ các phần tử đứng sau sang trái 1 ô. Với $k$ lần xóa, tổng số phần tử bị dịch cỡ $\sum_{j=1}^{k} (n - j) \approx k \cdot n - \frac{k^2}{2}$ (với $n = 200.000, k = 100.000$ là khoảng $1,5 \times 10^{10}$ lượt dịch). | $O(n \cdot k)$, trường hợp xấu nhất ($k \approx n/2$) là **$O(n^2)$** |
+| Dồn tại chỗ (`compact` + `del orders[k:]`) | Duyệt đúng 1 lượt qua $n$ phần tử; mỗi đơn `"MOI"` đứng sau đơn `"HUY"` chỉ hoán đổi tối đa 1 lần (tối đa $2n$ phép gán, không dịch dãy phía sau). Với $n = 200.000$, chỉ khoảng $\le 200.000$ phép gán. | **$O(n)$** thời gian, **$O(1)$** bộ nhớ phụ |
+
+**Vì sao `del orders[k:]` ở cuối chỉ chạy một lần là chấp nhận được?**
+
+- Trong Python, `list` là mảng động lưu các con trỏ liên tiếp trong bộ nhớ. Khi xóa một đoạn ở giữa mảng, Python phải dịch toàn bộ các phần tử phía sau lên để lấp chỗ trống.
+- Tuy nhiên, sau bước `compact`, toàn bộ các đơn `"HUY"` đã nằm gọn ở **phần đuôi** `orders[k:]`, tức là **không còn phần tử nào đứng sau đoạn bị xóa**.
+- Do đó, `del orders[k:]` không cần dịch chuyển bất kỳ phần tử nào; Python chỉ giải phóng tham chiếu của $n - k$ phần tử ở cuối và cập nhật lại kích thước danh sách trong **một lần duy nhất** với chi phí $O(n - k) \le O(n)$. Kết hợp với bước dồn $O(n)$, tổng độ phức tạp của cả hàm `drop_cancelled` vẫn giữ nguyên là **$O(n)$** và chạy rất nhanh ngay cả với 200.000 đơn.
